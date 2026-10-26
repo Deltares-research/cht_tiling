@@ -3,7 +3,10 @@
 __version__ = "0.1.2"
 
 from cht_tiling.flood_map import FloodMap as FloodMap
+from cht_tiling.flood_map import (
+    apply_structures_to_index_cog as apply_structures_to_index_cog,
+)
 from cht_tiling.tiled_web_map import TiledWebMap as TiledWebMap
 from cht_tiling.topobathy_map import TopoBathyMap as TopoBathyMap
 
-__all__ = ["TiledWebMap", "FloodMap", "TopoBathyMap"]
+__all__ = ["TiledWebMap", "FloodMap", "TopoBathyMap", "apply_structures_to_index_cog"]

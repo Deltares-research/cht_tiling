@@ -43,7 +43,7 @@ def make_rgba_tiles(twm: object) -> None:
 
     # There are several options for the type of tiles to be generated
     # "floodmap" - make flood map tiles, requires topo_path to be provided
-    # "water level" - make water level tiles, if topo_path is provided, pixels with zb>zbmax are set to nan
+    # "water level" - make water level tiles; topobathy optionally masks pixels above zbmax
     # "flood_probability_map" - make flood probability map tiles, requires topo_path to be provided
     # "topography" - make topography tiles, requires topo_path to be provided
     # other - just make tiles from the data provided
@@ -53,8 +53,6 @@ def make_rgba_tiles(twm: object) -> None:
             raise ValueError("topo_path must be provided for flood map tiles")
         option = "floodmap"
     elif twm.parameter == "water_level" or twm.parameter == "water level":
-        if twm.topo_path is None:
-            raise ValueError("topo_path must be provided for water level tiles")
         option = "water_level"
     elif (
         twm.parameter == "flood_probability_map"
@@ -123,16 +121,16 @@ def make_rgba_tiles(twm: object) -> None:
                     pass
 
                 elif option == "water_level":
-                    bathy_file = os.path.join(
-                        twm.topo_path, str(izoom), ifolder, f"{j}.png"
-                    )
-                    if not os.path.exists(bathy_file):
-                        continue
-                    zb = png2elevation(bathy_file)
-                    # Create water level map
                     valt = valg[ind]
-                    valt[zb > twm.zbmax] = np.nan
                     valt[ind < 0] = np.nan
+                    if twm.topo_path is not None:
+                        bathy_file = os.path.join(
+                            twm.topo_path, str(izoom), ifolder, f"{j}.png"
+                        )
+                        if not os.path.exists(bathy_file):
+                            continue
+                        zb = png2elevation(bathy_file)
+                        valt[zb > twm.zbmax] = np.nan
 
                 elif option == "floodmap":
                     bathy_file = os.path.join(
@@ -202,4 +200,8 @@ def make_rgba_tiles(twm: object) -> None:
                         rgb[isum == 0, :] = rgb0[isum == 0, :]
                         im = Image.fromarray(rgb)
 
+                # Merging can restore stale colors under invalid model indices.
+                rgba = np.array(im.convert("RGBA"))
+                rgba[ind < 0] = 0
+                im = Image.fromarray(rgba)
                 im.save(png_file)

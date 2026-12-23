@@ -12,6 +12,17 @@ from PIL import Image
 from scipy.interpolate import RegularGridInterpolator
 
 
+def makedir(path: str) -> None:
+    """Create a directory recursively if it doesn't exist.
+
+    Parameters
+    ----------
+    path : str
+        Directory path to create.
+    """
+    os.makedirs(path, exist_ok=True)
+
+
 def get_zoom_level_for_resolution(dx: float) -> int:
     """Determine the tile zoom level that matches a given spatial resolution.
 
